@@ -2,6 +2,8 @@ package br.com.darlan.tasks.model;
 
 import br.com.darlan.tasks.service.TaskService;
 
+import static br.com.darlan.tasks.model.TaskState.INSERT;
+
 public class Task {
 
     private String title;
@@ -22,6 +24,12 @@ public class Task {
     public Task newTask() {
         TaskService.taskList.add(this);
         return this;
+    }
+
+    public Task insert() {
+        return builderFrom(this)
+                .withTaskState(INSERT)
+                .build();
     }
 
     public String getTitle() {

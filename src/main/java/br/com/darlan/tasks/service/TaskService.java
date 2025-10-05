@@ -11,9 +11,14 @@ public class TaskService {
 
     public static List<Task> taskList;
 
-    public Mono<Task> insert(Task task){
+    public Mono<Task> insert(Task task) {
         return Mono.just(task)
+                .map(Task::insert)
                 .flatMap(this::save); //! trabalha com funções
+    }
+
+    public Mono<List<Task>> list() {
+        return Mono.just(taskList);
     }
 
     private Mono<Task> save(Task task) {
