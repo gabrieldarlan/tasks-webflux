@@ -3,11 +3,17 @@ package br.com.darlan.tasks.controller;
 import br.com.darlan.tasks.controller.converter.TaskDtoConverter;
 import br.com.darlan.tasks.controller.dto.TaskDto;
 import br.com.darlan.tasks.model.Task;
+import br.com.darlan.tasks.model.TaskState;
 import br.com.darlan.tasks.service.TaskService;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
+import java.net.URI;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/task")
@@ -23,14 +29,35 @@ public class TaskController {
     }
 
     @GetMapping
-    public Mono<List<TaskDto>> getTasks() {
-        return service.list().map(converter::convertList);
+    public ResponseEntity<Page<TaskDto>> getTasks(@RequestParam(required = false) String id,
+                                                  @RequestParam(required = false) String title,
+                                                  @RequestParam(required = false) String description,
+                                                  @RequestParam(required = false, defaultValue = "0") int priority,
+                                                  @RequestParam(required = false) TaskState taskState,
+                                                  @RequestParam(value = "pageNumber", defaultValue = "0") Integer pageNumber,
+                                                  @RequestParam(value = "pageSize", defaultValue = "10") Integer pageSize) {
+        Task task = converter.convert(id, title, description, priority, taskState);
+        return ResponseEntity.ok(service.findPaginated(task, pageNumber, pageSize).map(converter::convert));
     }
 
     @PostMapping
-    public Mono<TaskDto> createTask(@RequestBody TaskDto dto) {
+    public ResponseEntity<Mono<TaskDto>> createTask(@RequestBody TaskDto dto, UriComponentsBuilder uriComponentsBuilder) {
         Task task = this.converter.convert(dto);
-        return service.insert(task).map(converter::convert);
+        Mono<TaskDto> response = service.insert(task).map(converter::convert);
+
+        URI uri = uriComponentsBuilder.path("/task/{id}").buildAndExpand(Objects.requireNonNull(response.block()).getId()).toUri();
+//        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
+        return ResponseEntity.created(uri).body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Mono<TaskDto>> findById(@PathVariable("id") String id) {
+
+        Mono<TaskDto> map = service.findById(id).map(converter::convert);
+
+        return ResponseEntity.status(HttpStatus.OK).body(map);
 
     }
+
 }
