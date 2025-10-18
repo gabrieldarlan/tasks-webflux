@@ -40,4 +40,7 @@ public class TaskService {
                 .orElseThrow(() -> new RuntimeException("ID not found")));
     }
 
+    public Mono<Void> deleteById(String id) {
+        return Mono.fromRunnable(() -> repository.deleteById(id)); // é utilizado quando uma outra rotina retorna void
+    }
 }

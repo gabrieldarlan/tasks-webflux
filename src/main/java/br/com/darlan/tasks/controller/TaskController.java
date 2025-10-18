@@ -6,7 +6,6 @@ import br.com.darlan.tasks.model.Task;
 import br.com.darlan.tasks.model.TaskState;
 import br.com.darlan.tasks.service.TaskService;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -14,6 +13,9 @@ import reactor.core.publisher.Mono;
 
 import java.net.URI;
 import java.util.Objects;
+
+import static org.springframework.http.HttpStatus.NO_CONTENT;
+import static org.springframework.http.HttpStatus.OK;
 
 @RestController
 @RequestMapping("/task")
@@ -46,18 +48,22 @@ public class TaskController {
         Mono<TaskDto> response = service.insert(task).map(converter::convert);
 
         URI uri = uriComponentsBuilder.path("/task/{id}").buildAndExpand(Objects.requireNonNull(response.block()).getId()).toUri();
-//        return ResponseEntity.status(HttpStatus.CREATED).body(response);
 
         return ResponseEntity.created(uri).body(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Mono<TaskDto>> findById(@PathVariable("id") String id) {
-
-        Mono<TaskDto> map = service.findById(id).map(converter::convert);
-
-        return ResponseEntity.status(HttpStatus.OK).body(map);
-
+    @ResponseStatus(OK)
+    public Mono<TaskDto> findById(@PathVariable("id") String id) {
+        return service.findById(id).map(converter::convert);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(NO_CONTENT)
+    public Mono<Void> delete(@PathVariable("id") String id) {
+        return Mono.just(id)
+                .flatMap(service::deleteById);
+    }
+
 
 }
