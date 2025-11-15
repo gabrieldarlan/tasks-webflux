@@ -12,7 +12,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import java.net.URI;
-import java.util.Objects;
 
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 import static org.springframework.http.HttpStatus.OK;
@@ -43,13 +42,17 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Mono<TaskDto>> createTask(@RequestBody TaskDto dto, UriComponentsBuilder uriComponentsBuilder) {
-        Task task = this.converter.convert(dto);
-        Mono<TaskDto> response = service.insert(task).map(converter::convert);
+    public Mono<ResponseEntity<TaskDto>> createTask(@RequestBody TaskDto dto, UriComponentsBuilder uriComponentsBuilder) {
 
-        URI uri = uriComponentsBuilder.path("/task/{id}").buildAndExpand(Objects.requireNonNull(response.block()).getId()).toUri();
+        return service.insert(converter.convert(dto))
+                .map(converter::convert)
+                .map(response->{
+                   URI uri = uriComponentsBuilder.path("/task/{id}")
+                           .buildAndExpand(response.getId())
+                           .toUri();
+                   return ResponseEntity.created(uri).body(response);
+                });
 
-        return ResponseEntity.created(uri).body(response);
     }
 
     @GetMapping("/{id}")
