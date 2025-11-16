@@ -30,6 +30,7 @@ public class TaskController {
     }
 
     @GetMapping
+    @ResponseStatus(OK)
     public ResponseEntity<Page<TaskDto>> getTasks(@RequestParam(required = false) String id,
                                                   @RequestParam(required = false) String title,
                                                   @RequestParam(required = false) String description,
@@ -46,11 +47,11 @@ public class TaskController {
 
         return service.insert(converter.convert(dto))
                 .map(converter::convert)
-                .map(response->{
-                   URI uri = uriComponentsBuilder.path("/task/{id}")
-                           .buildAndExpand(response.getId())
-                           .toUri();
-                   return ResponseEntity.created(uri).body(response);
+                .map(response -> {
+                    URI uri = uriComponentsBuilder.path("/task/{id}")
+                            .buildAndExpand(response.getId())
+                            .toUri();
+                    return ResponseEntity.created(uri).body(response);
                 });
 
     }
