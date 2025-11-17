@@ -33,7 +33,7 @@ class TaskControllerTest {
     private TaskDtoConverter converter;
 
     @Test
-    public void controller_mustReturnOk_whenSaveSuccessfully() {
+    void controller_mustReturnOk_whenSaveSuccessfully() {
         // Arranged
         when(service.insert(any())).thenReturn(Mono.just(new Task()));
         when(converter.convert(any(Task.class))).thenReturn(new TaskDto());
@@ -51,7 +51,7 @@ class TaskControllerTest {
     }
 
     @Test
-    public void controller_mustReturnOk_whenFindByIdSuccessfully() {
+    void controller_mustReturnOk_whenFindByIdSuccessfully() {
         // Arranged
         when(service.findById(any())).thenReturn(Mono.just(new Task()));
         when(converter.convert(any(Task.class))).thenReturn(new TaskDto());
@@ -68,7 +68,7 @@ class TaskControllerTest {
     }
 
     @Test
-    public void controller_mustReturnNoContent_whenDeleteSuccessfully() {
+    void controller_mustReturnNoContent_whenDeleteSuccessfully() {
 
         when(service.deleteById(any())).thenReturn(Mono.empty());
         when(converter.convert(any(Task.class))).thenReturn(new TaskDto());
@@ -85,7 +85,7 @@ class TaskControllerTest {
     }
 
     @Test
-    public void controller_mustReturnOk_whenGetTasksSuccessfully() {
+    void controller_mustReturnOk_whenGetTasksSuccessfully() {
 
         List<Task> tasks = List.of(new Task());
         Page<Task> taskPage = new PageImpl<>(tasks);
